@@ -2,9 +2,11 @@
 # quickstart — 一日の始めにターミナルを開いたら 1 回だけ回す（alias: qs）。
 #   1. ツールの更新（apt）          ← sudo
 #   2. Claude Code の更新
-#   3. Claude Science の更新
-#   4. Google Drive（G:）を /mnt/g にマウント  ← sudo、WSL のときだけ（uva などでは飛ばす）
-#   5. herdr の更新を確認（新しい版があれば聞いてから更新）して起動
+#   3. Google Drive（G:）を /mnt/g にマウント  ← sudo、WSL のときだけ（uva などでは飛ばす）
+#   4. herdr の更新を確認（新しい版があれば聞いてから更新）して起動
+#
+# 2026-12-29: Claude Science の更新の段を外した。スタンドアロンのアプリは Claude 本体に合流し、
+# 2026-12-16 にアクセスが終了したため（Enterprise は 2027-01-08）。
 # sudo のパスワードは最初に 1 回だけ聞く。途中で失敗した段があれば最後にまとめて表示し、
 # herdr を起動するかを確認する（全部成功なら確認なしで起動）。
 #
@@ -38,14 +40,10 @@ if sudo apt-get update && sudo apt-get -y upgrade; then ok; else ng "apt"; fi
 step "2. claude update"
 if claude update; then ok; else ng "claude update"; fi
 
-# 3. Claude Science の更新（デーモンが動いていると古いコードのまま。update 自身が再起動を促す）
-step "3. claude-science update"
-if claude-science update; then ok; else ng "claude-science update"; fi
-
-# 4. Google Drive のマウント
+# 3. Google Drive のマウント
 #    /mnt/g は「マウント済みに見えて ls が No such device」になることがある（2026-09-09 実測）ので、
 #    mountpoint ではなく実際に読めるかで判定し、死んでいれば外してから付け直す。
-step "4. Google Drive → $GDRIVE_MOUNT"
+step "3. Google Drive → $GDRIVE_MOUNT"
 if ! grep -qi microsoft /proc/version 2>/dev/null; then
   echo "WSL ではないので飛ばす"
 elif ls "$GDRIVE_MOUNT/My Drive" >/dev/null 2>&1; then
@@ -63,10 +61,10 @@ fi
 
 kill "$SUDO_KEEPALIVE" 2>/dev/null
 
-# 5. herdr の更新の確認 → 起動
+# 4. herdr の更新の確認 → 起動
 #    herdr の中から打ったときは更新しない（herdr 自身が「デタッチしてから herdr update」と案内する）。
 #    新しい版があれば確認してから `herdr update --handoff`（動いているサーバーへ引き継ぐ）。
-step "5. herdr"
+step "4. herdr"
 if [ -n "${HERDR_ENV:-}" ]; then
   echo "herdr の中から実行されているので、herdr の更新と起動は飛ばす（デタッチしてから qs）"
   [ ${#FAILED[@]} -gt 0 ] && printf '\033[31m失敗した段: %s\033[0m\n' "${FAILED[*]}"

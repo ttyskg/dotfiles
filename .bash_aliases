@@ -49,11 +49,6 @@ alias start-ssh-agent='eval "$(ssh-agent -s)"'
 command -v python > /dev/null 2>&1 || alias python='python3'
 
 
-# Claude-Science
-alias cs='claude-science'
-alias css='claude-science serve --port 8765 --no-browser'
-
-
 # Claude Code
 # Worker pane for the multi-pane workflow (2026-10-03: gbrain read-only).
 # The brain DB is the shared Postgres on uva, so a second `gbrain serve` is fine.
